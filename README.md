@@ -135,8 +135,8 @@ All techniques in this session are:
 
 ## Contact
 
-**Carmen Taglienti**
-Northeastern University · Master of Science in Analytics and Information (MASI)
-carminetag@gmail.com
+**Carm Taglienti**
+Insiht Enterprises - CTO, Public Sector
+carm.taglienti@insight.com
 
 *Session: "Detecting and Disrupting AI-Enabled Threats" · Texas ISF 2026 · Austin TX*
