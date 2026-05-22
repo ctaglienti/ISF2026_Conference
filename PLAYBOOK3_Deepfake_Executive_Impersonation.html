@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IR Playbook 3 — Deepfake &amp; Executive Impersonation Response | Texas ISF 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap');
+:root {
+  --bg:#0D1B2A; --panel:#13263D; --border:#1E3A5F;
+  --teal:#00B4D8; --red:#E63946; --amber:#F4A261; --green:#2EC4B6;
+  --muted:#6B8CAD; --light:#C8D6E5; --white:#FFFFFF;
+  --purple:#9B72CF; --pink:#FF6B9D;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--light);font-family:Sora,sans-serif;min-height:100vh;padding:24px;}
+@media print{body{padding:0 12px;background:#fff;color:#000;}
+  .no-print{display:none!important;} .step-card{break-inside:avoid;}
+  h1,h2{color:#000!important;} .step-num{color:#000!important;}
+  .contact-block{border:1px solid #ccc!important;background:#f5f5f5!important;color:#000!important;}
+}
+.header{background:linear-gradient(135deg,var(--bg) 0%,#1A0D2E 60%,var(--bg) 100%);
+  border:1px solid var(--border);border-left:6px solid var(--purple);border-radius:12px;
+  padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden;}
+.header::after{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;
+  border-radius:50%;background:radial-gradient(circle,rgba(155,114,207,.1),transparent 70%);}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
+.badge{background:var(--purple);color:var(--white);font-family:'Space Mono',monospace;font-size:9px;
+  font-weight:700;letter-spacing:2px;padding:4px 12px;border-radius:4px;}
+.header-meta{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:1px;text-align:right;line-height:1.8;}
+h1{font-size:26px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.subtitle{font-size:14px;color:var(--purple);font-weight:300;margin-bottom:12px;}
+.desc{font-size:12px;color:var(--light);line-height:1.7;border-left:2px solid var(--border);padding-left:14px;max-width:760px;}
+.scope-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.pill{padding:4px 12px;border-radius:20px;font-size:10px;font-weight:600;font-family:'Space Mono',monospace;letter-spacing:.5px;}
+.workflow-bar{display:flex;gap:0;margin:20px 0;overflow:hidden;border-radius:8px;border:1px solid var(--border);}
+.wf-step{flex:1;padding:10px 8px;text-align:center;cursor:pointer;transition:filter .2s;position:relative;}
+.wf-step:not(:last-child)::after{content:'▶';position:absolute;right:-8px;top:50%;transform:translateY(-50%);color:var(--border);font-size:12px;z-index:2;}
+.wf-step:hover{filter:brightness(1.2);}
+.wf-num{font-size:16px;font-weight:700;font-family:'Space Mono',monospace;}
+.wf-label{font-size:9px;font-weight:600;letter-spacing:.5px;}
+.steps-grid{display:grid;gap:16px;margin-bottom:24px;}
+.step-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.step-header{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none;}
+.step-header:hover{background:rgba(255,255,255,.02);}
+.step-num{font-size:28px;font-weight:700;font-family:'Space Mono',monospace;min-width:48px;}
+.step-title-wrap{flex:1;}
+.step-title{font-size:16px;font-weight:700;color:var(--white);}
+.step-meta{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:1px;margin-top:2px;}
+.step-toggle{font-size:18px;color:var(--muted);transition:transform .2s;min-width:24px;text-align:center;}
+.step-toggle.open{transform:rotate(180deg);}
+.step-body{padding:0 20px 20px;display:none;}
+.step-body.open{display:block;}
+.action-list{list-style:none;margin-bottom:14px;}
+.action-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(30,58,95,.5);font-size:12px;line-height:1.6;}
+.action-list li:last-child{border-bottom:none;}
+.action-icon{min-width:18px;font-size:14px;}
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.sub-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px;}
+.sub-card{background:#0A1828;border-radius:6px;padding:12px;border-left:3px solid;}
+.sub-card h4{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.sub-card p,.sub-card li{font-size:11px;color:var(--light);line-height:1.7;}
+.sub-card ul{padding-left:14px;}
+.decision-box{background:#0D0A1A;border:1px solid var(--purple);border-radius:8px;padding:14px;margin-top:12px;}
+.decision-box h4{font-size:11px;font-weight:600;color:var(--purple);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+.decision-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;font-size:11px;}
+.dec-if{color:var(--amber);font-weight:600;min-width:60px;font-family:'Space Mono',monospace;}
+.dec-then{color:var(--light);}
+.check-item{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:11px;color:var(--light);line-height:1.6;}
+.checkbox{width:14px;height:14px;border:1px solid var(--muted);border-radius:2px;min-width:14px;margin-top:2px;}
+.detection-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:11px;}
+.detection-table th{background:#0A1828;color:var(--muted);font-weight:600;letter-spacing:1px;font-size:10px;padding:8px;text-align:left;border-bottom:1px solid var(--border);}
+.detection-table td{padding:7px 8px;border-bottom:1px solid rgba(30,58,95,.4);vertical-align:top;}
+.detection-table tr:last-child td{border-bottom:none;}
+.alert-box{background:#160A0A;border:1px solid var(--red);border-radius:8px;padding:14px 18px;margin-bottom:16px;}
+.alert-box h4{color:var(--red);font-size:12px;font-weight:700;margin-bottom:8px;}
+.alert-box p{font-size:12px;color:var(--light);line-height:1.7;}
+.contact-block{background:#0A1428;border:1px solid var(--teal);border-radius:10px;padding:20px 24px;margin-bottom:20px;}
+.contact-block h3{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.contact-card{background:var(--panel);border-radius:6px;padding:10px 12px;}
+.contact-card h4{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.contact-card p{font-size:11px;color:var(--light);line-height:1.7;}
+.contact-card a{color:var(--teal);text-decoration:none;}
+.disinfo-box{background:#0F0A1A;border:1px solid var(--purple);border-radius:8px;padding:16px 18px;margin-top:12px;}
+.disinfo-box h4{color:var(--purple);font-size:12px;font-weight:700;margin-bottom:10px;}
+.disinfo-row{display:flex;gap:12px;margin-bottom:8px;font-size:11px;align-items:flex-start;}
+.disinfo-icon{min-width:20px;}
+footer{border-top:1px solid var(--border);margin-top:24px;padding-top:16px;
+  font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;text-align:center;line-height:2;}
+</style>
+</head>
+<body>
+
+<!-- ALERT -->
+<div class="alert-box">
+  <h4>⚠️ High-Stakes Incident Type — Escalate Immediately</h4>
+  <p>Deepfake executive impersonation represents one of the highest-impact AI-enabled attack vectors. The 2024 Hong Kong incident resulted in $25M in fraudulent wire transfers using deepfake video of a CFO. Texas agencies with elected officials, agency directors, or senior financial officers are high-value targets. Any suspected deepfake of a Texas official should be escalated to TxCC and the agency PIO within 2 hours.</p>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <span class="badge">🎭 IR PLAYBOOK 3 OF 3</span>
+    <div class="header-meta">Texas ISF 2026 · Palmer Events Center, Austin<br>Carmen Taglienti · Northeastern University MASI<br>Revision: May 2026 | Classification: FOUO</div>
+  </div>
+  <h1>Deepfake &amp; Executive Impersonation Response</h1>
+  <div class="subtitle">Incident Response Playbook — AI Video / Image Deepfakes</div>
+  <div class="desc">
+    This playbook guides Texas agency staff through the identification, live verification, forensic capture,
+    and communications response to AI-generated deepfake content — including fabricated video of officials,
+    AI-generated document images posing as agency communications, and synthetic media used to authorize
+    fraudulent transactions or spread disinformation. Covers both operational fraud and public communications scenarios.
+  </div>
+  <div class="scope-pills">
+    <span class="pill" style="background:rgba(155,114,207,.15);color:var(--purple);border:1px solid rgba(155,114,207,.3);">Video Deepfake</span>
+    <span class="pill" style="background:rgba(230,57,70,.15);color:var(--red);border:1px solid rgba(230,57,70,.3);">Executive Fraud</span>
+    <span class="pill" style="background:rgba(255,107,157,.15);color:var(--pink);border:1px solid rgba(255,107,157,.3);">Disinformation</span>
+    <span class="pill" style="background:rgba(0,180,216,.15);color:var(--teal);border:1px solid rgba(0,180,216,.3);">AI Document Forgery</span>
+    <span class="pill" style="background:rgba(46,196,182,.15);color:var(--green);border:1px solid rgba(46,196,182,.3);">Public Trust Attacks</span>
+  </div>
+</div>
+
+<!-- WORKFLOW BAR -->
+<div class="workflow-bar">
+  <div class="wf-step" style="background:#160B1A;" onclick="toggle('s1')">
+    <div class="wf-num" style="color:var(--purple)">01</div>
+    <div class="wf-label" style="color:var(--purple)">IDENTIFY &amp; FLAG</div>
+  </div>
+  <div class="wf-step" style="background:#160B0A;" onclick="toggle('s2')">
+    <div class="wf-num" style="color:var(--red)">02</div>
+    <div class="wf-label" style="color:var(--red)">LIVE VERIFY</div>
+  </div>
+  <div class="wf-step" style="background:#161106;" onclick="toggle('s3')">
+    <div class="wf-num" style="color:var(--amber)">03</div>
+    <div class="wf-label" style="color:var(--amber)">ISOLATE CHANNEL</div>
+  </div>
+  <div class="wf-step" style="background:#071620;" onclick="toggle('s4')">
+    <div class="wf-num" style="color:var(--teal)">04</div>
+    <div class="wf-label" style="color:var(--teal)">FORENSIC CAPTURE</div>
+  </div>
+  <div class="wf-step" style="background:#0A1A0A;" onclick="toggle('s5')">
+    <div class="wf-num" style="color:var(--green)">05</div>
+    <div class="wf-label" style="color:var(--green)">NOTIFY &amp; REPORT</div>
+  </div>
+  <div class="wf-step" style="background:#160A12;" onclick="toggle('s6')">
+    <div class="wf-num" style="color:var(--pink)">06</div>
+    <div class="wf-label" style="color:var(--pink)">PUBLIC COMMS</div>
+  </div>
+</div>
+
+<div class="steps-grid">
+
+  <!-- STEP 1 -->
+  <div class="step-card" id="s1" style="border-left:4px solid var(--purple);">
+    <div class="step-header" onclick="toggle('s1')">
+      <div class="step-num" style="color:var(--purple)">01</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Identify &amp; Flag</div>
+        <div class="step-meta">RECOGNITION · KNOW THE VISUAL AND BEHAVIORAL MARKERS</div>
+      </div>
+      <span class="step-toggle open" id="s1-toggle">▼</span>
+    </div>
+    <div class="step-body open" id="s1-body">
+      <table class="detection-table">
+        <thead><tr><th>Signal</th><th>What to Look For</th><th>Category</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Facial Boundary</strong></td><td>Blurring or flickering at hair edges, jawline, or collar — especially on movement. Face doesn't track naturally with head turns.</td><td style="color:var(--red)">High confidence</td></tr>
+          <tr><td><strong>Eye Movement</strong></td><td>Infrequent or robotic blinking. Eyes track ahead of facial motion. Pupils don't respond to lighting changes.</td><td style="color:var(--red)">High confidence</td></tr>
+          <tr><td><strong>Lip Sync</strong></td><td>Lip movement slightly off from audio. Teeth look unnaturally uniform. Mouth interior (teeth, tongue) poorly rendered.</td><td style="color:var(--amber)">Medium confidence</td></tr>
+          <tr><td><strong>Skin &amp; Lighting</strong></td><td>Skin texture unusually smooth. Facial lighting inconsistent with background. Shadow direction mismatched.</td><td style="color:var(--amber)">Medium confidence</td></tr>
+          <tr><td><strong>Context Anomalies</strong></td><td>Official making an unusual request (authorize a payment, keep this secret, bypass normal process). Out-of-character language or tone.</td><td style="color:var(--purple)">Behavioral</td></tr>
+          <tr><td><strong>Platform Anomaly</strong></td><td>Video delivered via unusual channel (WhatsApp from unknown number, unsolicited Zoom call, email attachment). Official never uses this channel.</td><td style="color:var(--purple)">Behavioral</td></tr>
+        </tbody>
+      </table>
+      <div class="decision-box">
+        <h4>🔀 Classification Gate</h4>
+        <div class="decision-row"><span class="dec-if">Video</span><span class="dec-then">Fabricated video of a Texas official, executive, or public figure → <strong style="color:var(--red)">Step 2 immediately + TxCC + PIO</strong></span></div>
+        <div class="decision-row"><span class="dec-if">Image</span><span class="dec-then">AI-generated photo used to impersonate an employee, vendor, or official → <strong style="color:var(--amber)">NB3 forensics + Step 4</strong></span></div>
+        <div class="decision-row"><span class="dec-if">Document</span><span class="dec-then">Forged PDF/image claiming agency authorization → <strong style="color:var(--amber)">NB3 analysis + freeze action + Step 4</strong></span></div>
+        <div class="decision-row"><span class="dec-if">Broadcast</span><span class="dec-then">Deepfake content shared on social media impersonating official → <strong style="color:var(--pink)">Skip to Step 6 while running Steps 2-5 in parallel</strong></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-card" id="s2" style="border-left:4px solid var(--red);">
+    <div class="step-header" onclick="toggle('s2')">
+      <div class="step-num" style="color:var(--red)">02</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Live Verification</div>
+        <div class="step-meta">CONFIRM THE REAL PERSON IS WHO THEY CLAIM — IN REAL TIME</div>
+      </div>
+      <span class="step-toggle open" id="s2-toggle">▼</span>
+    </div>
+    <div class="step-body open" id="s2-body">
+      <ul class="action-list">
+        <li><span class="action-icon">📞</span><div><strong>Independent callback:</strong> End the suspicious call or interaction. Initiate a new call to the person's known direct number (from official directory). Ask them directly: "Did you just send/record a video requesting X?" Do not describe what you saw — let them confirm or deny.</div></li>
+        <li><span class="action-icon">🎯</span><div><strong>Liveness test in real-time video:</strong> If on a live video call you believe may be a deepfake, ask the person to: (a) hold up a specific number of fingers you name right now, (b) turn their head 90° left and right, (c) read aloud a phrase you provide on the spot. Real-time deepfake rendering degrades severely with unexpected movements.</div></li>
+        <li><span class="action-icon">🔐</span><div><strong>Invoke shared passphrase:</strong> Ask for the executive's shared security code. Legitimate principals will know this. If they claim to have forgotten it, escalate — this is a key liveness signal. Never proceed with authorization until passphrase is confirmed.</div></li>
+        <li><span class="action-icon">👤</span><div><strong>Third-party witness:</strong> For any authorization with financial or access implications, require at least one additional named agency official to be present on a verified call before proceeding. This defeats single-target deepfake attacks.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-card" id="s3" style="border-left:4px solid var(--amber);">
+    <div class="step-header" onclick="toggle('s3')">
+      <div class="step-num" style="color:var(--amber)">03</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Isolate the Channel</div>
+        <div class="step-meta">FREEZE ACTIONS · DO NOT SHARE FURTHER</div>
+      </div>
+      <span class="step-toggle" id="s3-toggle">▼</span>
+    </div>
+    <div class="step-body" id="s3-body">
+      <ul class="action-list">
+        <li><span class="action-icon">🚫</span><div><strong>Do not forward or share the content:</strong> Do not forward the deepfake video, image, or document to anyone outside the direct incident response chain. Even internal forwarding for "a second opinion" risks spreading disinformation and may contaminate the evidence chain.</div></li>
+        <li><span class="action-icon">🧊</span><div><strong>Freeze all authorizations:</strong> Immediately pause any authorization, transfer, or system change that was requested via the suspected deepfake content. Escalate to the real executive through verified channels to confirm or deny the request.</div></li>
+        <li><span class="action-icon">🌐</span><div><strong>If posted to social media:</strong> Do not engage with, retweet, or share the content even to debunk it — this amplifies reach. Instead, contact the platform directly (Twitter/X Trust &amp; Safety, YouTube, Facebook Trust &amp; Safety) and simultaneously alert your agency PIO. Go to Step 6.</div></li>
+        <li><span class="action-icon">📱</span><div><strong>Contain the message platform:</strong> If the deepfake arrived via a messaging platform (Teams, WhatsApp, Signal), report the sending account to the platform. Screenshot the conversation before reporting as the account may be disabled.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-card" id="s4" style="border-left:4px solid var(--teal);">
+    <div class="step-header" onclick="toggle('s4')">
+      <div class="step-num" style="color:var(--teal)">04</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Forensic Capture &amp; Analysis</div>
+        <div class="step-meta">PRESERVE ORIGINAL EVIDENCE · APPLY NB3 FORENSICS</div>
+      </div>
+      <span class="step-toggle" id="s4-toggle">▼</span>
+    </div>
+    <div class="step-body" id="s4-body">
+      <ul class="action-list">
+        <li><span class="action-icon">💾</span><div><strong>Preserve original file:</strong> Download the deepfake video, image, or document to a secure evidence folder before it can be deleted or removed. Hash the file (SHA-256) immediately to establish integrity. Do not edit or convert — preserve the exact original.</div></li>
+        <li><span class="action-icon">📊</span><div><strong>Metadata extraction:</strong> Apply NB3 forensics — extract image EXIF data to look for AI generation software signatures, creation time anomalies, missing camera make. For PDFs, extract producer, author, and timestamp metadata. Run Error-Level Analysis on any suspect images.</div></li>
+        <li><span class="action-icon">🔬</span><div><strong>AI detection tools (free):</strong> Submit video/image to deepfake detection services — Intel FakeCatcher, Reality Defender, Microsoft Video Authenticator, or Hive Moderation API. Document the detection score and confidence level. These supplement but do not replace forensic analysis.</div></li>
+        <li><span class="action-icon">🌐</span><div><strong>Source tracing:</strong> Where did this content originate? Check metadata for geolocation, creation timestamps. Perform reverse image search. Trace URL/domain of any hosting site using NB3 domain risk scorer. Document the full provenance chain.</div></li>
+      </ul>
+      <div class="sub-grid">
+        <div class="sub-card" style="border-color:var(--teal);">
+          <h4 style="color:var(--teal);">Free Deepfake Detection Tools</h4>
+          <ul>
+            <li>Intel FakeCatcher: fakecatcher.intel.com</li>
+            <li>Microsoft Video Authenticator (Azure)</li>
+            <li>Hive Moderation API: thehive.ai</li>
+            <li>Reality Defender: realitydefender.com</li>
+            <li>Deepware Scanner: deepware.ai</li>
+            <li>NB3 EXIF + ELA (images &amp; PDFs)</li>
+          </ul>
+        </div>
+        <div class="sub-card" style="border-color:var(--purple);">
+          <h4 style="color:var(--purple);">Evidence Documentation</h4>
+          <ul>
+            <li>File hash (SHA-256) of original</li>
+            <li>URL/source where content was found</li>
+            <li>Screenshot with timestamp</li>
+            <li>Platform metadata (post ID, account ID)</li>
+            <li>AI detection tool output + confidence score</li>
+            <li>NB3 EXIF / ELA analysis results</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-card" id="s5" style="border-left:4px solid var(--green);">
+    <div class="step-header" onclick="toggle('s5')">
+      <div class="step-num" style="color:var(--green)">05</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Notify &amp; Report</div>
+        <div class="step-meta">INTERNAL + REGULATORY REPORTING · TxCC DEEPFAKE TRACKING</div>
+      </div>
+      <span class="step-toggle" id="s5-toggle">▼</span>
+    </div>
+    <div class="step-body" id="s5-body">
+      <div class="sub-grid">
+        <div class="sub-card" style="border-color:var(--red);">
+          <h4 style="color:var(--red);">Notify Affected Official</h4>
+          <p>Immediately notify the person whose likeness was used — via verified contact. Brief them on: what content exists, where it has circulated, what it claims, and what actions have been taken. They may need to make a public statement. They may also have legal recourse.</p>
+        </div>
+        <div class="sub-card" style="border-color:var(--green);">
+          <h4 style="color:var(--green);">TxCC Reporting</h4>
+          <p>Report to Texas Cyber Command within 24 hours. TxCC maintains a deepfake threat tracking database — your incident may be part of a broader campaign targeting Texas government officials.<br><br>
+          <strong>cybersecurity@txcc.texas.gov</strong><br>
+          Include: Original evidence file hash, detection tool results, scope of circulation, any financial or access impact.</p>
+        </div>
+        <div class="sub-card" style="border-color:var(--teal);">
+          <h4 style="color:var(--teal);">Platform Takedown Request</h4>
+          <p>File takedown requests with all platforms where the content appears. Use the platform's official trust &amp; safety / law enforcement portal — not the public report button. Document your submission and request a case number. If platform is unresponsive, escalate via CISA.</p>
+        </div>
+        <div class="sub-card" style="border-color:var(--amber);">
+          <h4 style="color:var(--amber);">FBI &amp; Law Enforcement</h4>
+          <p>Deepfake used to commit financial fraud → FBI IC3 (ic3.gov).<br>
+          Deepfake of elected official → contact Texas DPS Criminal Investigations.<br>
+          Election-related deepfake → Texas Secretary of State + FBI.<br>
+          Preserve all evidence before filing — law enforcement will request originals.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step-card" id="s6" style="border-left:4px solid var(--pink);">
+    <div class="step-header" onclick="toggle('s6')">
+      <div class="step-num" style="color:var(--pink)">06</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Public Communications Response</div>
+        <div class="step-meta">PIO COORDINATION · DISINFORMATION RESPONSE PROTOCOL</div>
+      </div>
+      <span class="step-toggle" id="s6-toggle">▼</span>
+    </div>
+    <div class="step-body" id="s6-body">
+      <div class="disinfo-box">
+        <h4>📢 Disinformation Response Principles</h4>
+        <div class="disinfo-row"><span class="disinfo-icon">⚡</span><span><strong>Speed matters:</strong> Issue a factual correction within 2 hours of confirmed deepfake detection. Disinformation spreads fastest in the first few hours. Silence creates a vacuum that speculation fills.</span></div>
+        <div class="disinfo-row"><span class="disinfo-icon">🎯</span><span><strong>Don't amplify:</strong> Do not share or quote the deepfake content in your correction. Describe it only in general terms — "a fabricated video claiming X" — without reproducing it.</span></div>
+        <div class="disinfo-row"><span class="disinfo-icon">✅</span><span><strong>Lead with the truth:</strong> Open your public statement with the true fact, not the false claim. "Director X did not authorize [action]" — not "A fake video falsely shows Director X authorizing [action]."</span></div>
+        <div class="disinfo-row"><span class="disinfo-icon">👥</span><span><strong>Use trusted channels:</strong> Post correction on official .texas.gov or .state.tx.us accounts only — not just social media. Link to official pages from social posts to establish credibility.</span></div>
+      </div>
+      <div class="sub-grid" style="margin-top:12px;">
+        <div class="sub-card" style="border-color:var(--pink);">
+          <h4 style="color:var(--pink);">PIO Coordination Checklist</h4>
+          <ul>
+            <li>Brief PIO and agency head within 1 hour of confirmed deepfake</li>
+            <li>Draft holding statement before full investigation completes</li>
+            <li>Coordinate with TxCC on what details can be disclosed publicly</li>
+            <li>Monitor social media for spread — document all instances found</li>
+            <li>Prepare Q&amp;A for media inquiries: anticipate "is this AI?" questions</li>
+            <li>Consider proactive media outreach for high-profile deepfakes</li>
+          </ul>
+        </div>
+        <div class="sub-card" style="border-color:var(--purple);">
+          <h4 style="color:var(--purple);">Sample Public Statement Structure</h4>
+          <p style="line-height:1.9;">
+            <strong>[1]</strong> Factual correction (the truth)<br>
+            <strong>[2]</strong> Confirmation that agency is aware of fabricated content<br>
+            <strong>[3]</strong> What action the agency has taken (report to TxCC, platform takedown)<br>
+            <strong>[4]</strong> Where to find official information<br>
+            <strong>[5]</strong> Contact for media inquiries
+          </p>
+        </div>
+      </div>
+      <div style="background:#0A1828;border:1px solid var(--border);border-radius:6px;padding:12px 16px;margin-top:12px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;font-family:'Space Mono',monospace;letter-spacing:1px;">SAMPLE HOLDING STATEMENT (CUSTOMIZE BEFORE USE)</div>
+        <div style="font-size:12px;color:var(--light);line-height:1.8;font-style:italic;">
+          "[Agency name] is aware of a fabricated [video/image/document] circulating online that falsely depicts [official name/title]. This content is not authentic and was not created or authorized by [official name] or [agency name]. We have reported this content to Texas Cyber Command and requested its removal from the platforms where it appears. For official agency communications, visit [official website URL]. Media inquiries: [PIO contact]."
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- CONTACT BLOCK -->
+<div class="contact-block">
+  <h3>🔴 Texas Deepfake Escalation Contacts</h3>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <h4>Texas Cyber Command (Priority)</h4>
+      <p>Deepfake incidents targeting Texas officials are a TxCC tracking priority. Report immediately — even if no financial harm occurred.<br><br>
+      <a href="mailto:cybersecurity@txcc.texas.gov">cybersecurity@txcc.texas.gov</a><br>
+      Established: HB 150, 89th Legislature</p>
+    </div>
+    <div class="contact-card">
+      <h4>Platform Trust &amp; Safety</h4>
+      <p>File official takedown requests — use law enforcement / government portals for faster response:<br><br>
+      X/Twitter: legalrequests.twitter.com<br>
+      Meta/Facebook: transparency.fb.com<br>
+      YouTube: support.google.com/youtube<br>
+      LinkedIn: linkedin.com/help</p>
+    </div>
+    <div class="contact-card">
+      <h4>CISA + FBI</h4>
+      <p>For widespread disinformation campaigns or deepfakes with national security implications.<br><br>
+      CISA: <a href="https://report.cisa.gov">report.cisa.gov</a><br>
+      FBI IC3: <a href="https://ic3.gov">ic3.gov</a><br>
+      24/7: 1-888-282-0870</p>
+    </div>
+  </div>
+</div>
+
+<!-- NOTEBOOK SERIES COMPLETE -->
+<div style="background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin-bottom:20px;">
+  <div style="font-size:13px;font-weight:700;color:var(--white);margin-bottom:10px;">📚 Texas ISF 2026 Session Materials — Complete Package</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+    <div style="background:#0A1828;border-radius:6px;padding:10px 12px;border-top:2px solid var(--teal);">
+      <div style="font-size:10px;color:var(--teal);font-weight:600;margin-bottom:6px;">JUPYTER NOTEBOOKS</div>
+      <div style="font-size:11px;color:var(--light);line-height:1.8;">
+        NB1: AI Phishing Detection (Demo + Worksheet)<br>
+        NB2: Voice Spoofing Analysis (Demo + Worksheet)<br>
+        NB3: Image &amp; PDF Forensics (Demo + Worksheet)
+      </div>
+    </div>
+    <div style="background:#0A1828;border-radius:6px;padding:10px 12px;border-top:2px solid var(--red);">
+      <div style="font-size:10px;color:var(--red);font-weight:600;margin-bottom:6px;">IR PLAYBOOKS</div>
+      <div style="font-size:11px;color:var(--light);line-height:1.8;">
+        Playbook 1: AI Phishing Response<br>
+        Playbook 2: Voice Impersonation Response<br>
+        Playbook 3: Deepfake &amp; Executive Impersonation ← you are here
+      </div>
+    </div>
+    <div style="background:#0A1828;border-radius:6px;padding:10px 12px;border-top:2px solid var(--amber);">
+      <div style="font-size:10px;color:var(--amber);font-weight:600;margin-bottom:6px;">SLIDE DECK</div>
+      <div style="font-size:11px;color:var(--light);line-height:1.8;">
+        22-slide presentation<br>
+        TRACE framework introduction<br>
+        Texas legislative context (TRAIGA, HB 150)<br>
+        Live demo previews for all 3 notebooks
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Texas ISF 2026 · IR Playbook 3 of 3: Deepfake &amp; Executive Impersonation Response · Carmen Taglienti, Northeastern University MASI<br>
+  Session: Detecting and Disrupting AI-Enabled Threats: Deepfakes, Phishing, and Emerging Social Engineering Risks<br>
+  Palmer Events Center, Austin TX · May 20–21, 2026 · Classification: For Official Use Only (FOUO)<br>
+  <span class="no-print">← Playbook 1 (AI Phishing) | Playbook 2 (Voice Impersonation)</span>
+</footer>
+
+<script>
+function toggle(id) {
+  const body = document.getElementById(id + '-body');
+  const tog  = document.getElementById(id + '-toggle');
+  if (!body || !tog) return;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  body.style.display = isOpen ? 'none' : 'block';
+  tog.classList.toggle('open', !isOpen);
+}
+document.querySelectorAll('.step-body').forEach((b, i) => {
+  if (i >= 2) { b.style.display = 'none'; }
+});
+</script>
+</body>
+</html>

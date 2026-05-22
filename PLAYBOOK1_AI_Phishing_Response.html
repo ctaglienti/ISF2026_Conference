@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IR Playbook 1 — AI-Generated Phishing Response | Texas ISF 2026</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap');
+:root {
+  --bg:#0D1B2A; --panel:#13263D; --border:#1E3A5F;
+  --teal:#00B4D8; --red:#E63946; --amber:#F4A261; --green:#2EC4B6;
+  --muted:#6B8CAD; --light:#C8D6E5; --white:#FFFFFF;
+  --purple:#9B72CF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--light);font-family:Sora,sans-serif;min-height:100vh;padding:24px;}
+@media print{body{padding:0 12px;background:#fff;color:#000;}
+  .no-print{display:none!important;} .step-card{break-inside:avoid;border-color:#ccc!important;}
+  h1,h2{color:#000!important;} .step-num{color:#000!important;} .step-title{color:#000!important;}
+  .contact-block{border:1px solid #ccc!important;background:#f5f5f5!important;color:#000!important;}
+}
+
+/* Header */
+.header{background:linear-gradient(135deg,var(--bg) 0%,#170A0A 60%,var(--bg) 100%);
+  border:1px solid var(--border);border-left:6px solid var(--red);border-radius:12px;
+  padding:28px 32px;margin-bottom:24px;position:relative;overflow:hidden;}
+.header::after{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;
+  border-radius:50%;background:radial-gradient(circle,rgba(230,57,70,.08),transparent 70%);}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
+.badge{background:var(--red);color:var(--bg);font-family:'Space Mono',monospace;font-size:9px;
+  font-weight:700;letter-spacing:2px;padding:4px 12px;border-radius:4px;}
+.header-meta{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:1px;text-align:right;line-height:1.8;}
+h1{font-size:26px;font-weight:700;color:var(--white);margin-bottom:4px;}
+.subtitle{font-size:14px;color:var(--red);font-weight:300;margin-bottom:12px;}
+.desc{font-size:12px;color:var(--light);line-height:1.7;border-left:2px solid var(--border);padding-left:14px;max-width:760px;}
+.scope-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.pill{padding:4px 12px;border-radius:20px;font-size:10px;font-weight:600;font-family:'Space Mono',monospace;letter-spacing:.5px;}
+
+/* Workflow bar */
+.workflow-bar{display:flex;gap:0;margin:20px 0;overflow:hidden;border-radius:8px;border:1px solid var(--border);}
+.wf-step{flex:1;padding:10px 8px;text-align:center;position:relative;cursor:pointer;transition:filter .2s;}
+.wf-step:not(:last-child)::after{content:'▶';position:absolute;right:-8px;top:50%;transform:translateY(-50%);
+  color:var(--border);font-size:12px;z-index:2;}
+.wf-step:hover{filter:brightness(1.2);}
+.wf-num{font-size:16px;font-weight:700;font-family:'Space Mono',monospace;}
+.wf-label{font-size:9px;font-weight:600;letter-spacing:.5px;margin-top:2px;}
+
+/* Step cards */
+.steps-grid{display:grid;gap:16px;margin-bottom:24px;}
+.step-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.step-header{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none;}
+.step-header:hover{background:rgba(255,255,255,.02);}
+.step-num{font-size:28px;font-weight:700;font-family:'Space Mono',monospace;min-width:48px;}
+.step-title-wrap{flex:1;}
+.step-title{font-size:16px;font-weight:700;color:var(--white);}
+.step-meta{font-size:10px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:1px;margin-top:2px;}
+.step-toggle{font-size:18px;color:var(--muted);transition:transform .2s;min-width:24px;text-align:center;}
+.step-toggle.open{transform:rotate(180deg);}
+.step-body{padding:0 20px 20px;display:none;}
+.step-body.open{display:block;}
+
+/* Step body internals */
+.action-list{list-style:none;margin-bottom:14px;}
+.action-list li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(30,58,95,.5);font-size:12px;line-height:1.6;}
+.action-list li:last-child{border-bottom:none;}
+.action-icon{min-width:18px;font-size:14px;}
+.check-item{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:11px;color:var(--light);line-height:1.6;}
+.checkbox{width:14px;height:14px;border:1px solid var(--muted);border-radius:2px;min-width:14px;margin-top:2px;}
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.sub-card{background:#0A1828;border-radius:6px;padding:12px;border-left:3px solid;}
+.sub-card h4{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.sub-card p, .sub-card li{font-size:11px;color:var(--light);line-height:1.7;}
+.sub-card ul{padding-left:14px;}
+.decision-box{background:#120A08;border:1px solid var(--red);border-radius:8px;padding:14px;margin-top:12px;}
+.decision-box h4{font-size:11px;font-weight:600;color:var(--red);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+.decision-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;font-size:11px;}
+.dec-if{color:var(--amber);font-weight:600;min-width:60px;font-family:'Space Mono',monospace;}
+.dec-then{color:var(--light);}
+.time-badge{display:inline-block;background:rgba(244,162,97,.15);color:var(--amber);border:1px solid rgba(244,162,97,.3);
+  font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 8px;border-radius:3px;margin-left:8px;}
+
+/* Contact block */
+.contact-block{background:#0A1428;border:1px solid var(--teal);border-radius:10px;padding:20px 24px;margin-bottom:20px;}
+.contact-block h3{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.contact-card{background:var(--panel);border-radius:6px;padding:10px 12px;}
+.contact-card h4{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;}
+.contact-card p{font-size:11px;color:var(--light);line-height:1.7;}
+.contact-card a{color:var(--teal);text-decoration:none;}
+
+/* Decision tree */
+.dtree{background:#0A1828;border:1px solid var(--border);border-radius:8px;padding:18px;margin-top:8px;}
+.dtree h4{font-size:11px;font-weight:700;color:var(--amber);letter-spacing:1px;margin-bottom:12px;}
+.dtree-row{display:flex;gap:10px;align-items:stretch;margin-bottom:8px;}
+.dtree-q{background:rgba(244,162,97,.1);border:1px solid rgba(244,162,97,.25);border-radius:6px;
+  padding:8px 12px;font-size:11px;color:var(--amber);flex:2;display:flex;align-items:center;}
+.dtree-yes{background:rgba(46,196,182,.08);border:1px solid rgba(46,196,182,.2);border-radius:6px;
+  padding:8px 12px;font-size:10px;color:var(--green);flex:3;}
+.dtree-no{background:rgba(230,57,70,.08);border:1px solid rgba(230,57,70,.2);border-radius:6px;
+  padding:8px 12px;font-size:10px;color:var(--red);flex:3;}
+.dtree-label{font-size:9px;font-weight:700;font-family:'Space Mono',monospace;letter-spacing:1px;margin-bottom:3px;}
+
+/* TRACE callout */
+.trace-bar{display:flex;gap:0;margin:16px 0;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+.trace-cell{flex:1;text-align:center;padding:12px 6px;}
+.trace-letter{font-size:22px;font-weight:700;font-family:'Space Mono',monospace;}
+.trace-word{font-size:9px;font-weight:600;letter-spacing:1px;margin-top:2px;}
+.trace-def{font-size:9px;color:var(--muted);margin-top:4px;line-height:1.4;}
+
+footer{border-top:1px solid var(--border);margin-top:24px;padding-top:16px;
+  font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;text-align:center;line-height:2;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <span class="badge">📧 IR PLAYBOOK 1 OF 3</span>
+    <div class="header-meta">Texas ISF 2026 · Palmer Events Center, Austin<br>Carmen Taglienti · Northeastern University MASI<br>Revision: May 2026 | Classification: FOUO</div>
+  </div>
+  <h1>AI-Generated Phishing Response</h1>
+  <div class="subtitle">Incident Response Playbook — State &amp; Local Government</div>
+  <div class="desc">
+    This playbook guides Texas agency staff through the detection, containment, investigation, and reporting of
+    AI-generated phishing attacks — including LLM-crafted spear-phishing emails, AI-generated credential
+    harvesting pages, and automated social engineering at scale. Steps align with the
+    <strong style="color:var(--amber)">TRACE framework</strong> and TRAIGA / SB 1964 reporting obligations.
+  </div>
+  <div class="scope-pills">
+    <span class="pill" style="background:rgba(230,57,70,.15);color:var(--red);border:1px solid rgba(230,57,70,.3);">AI Phishing</span>
+    <span class="pill" style="background:rgba(244,162,97,.15);color:var(--amber);border:1px solid rgba(244,162,97,.3);">Spear-Phishing</span>
+    <span class="pill" style="background:rgba(0,180,216,.15);color:var(--teal);border:1px solid rgba(0,180,216,.3);">BEC / Executive Impersonation</span>
+    <span class="pill" style="background:rgba(46,196,182,.15);color:var(--green);border:1px solid rgba(46,196,182,.3);">Credential Harvesting</span>
+    <span class="pill" style="background:rgba(155,114,207,.15);color:var(--purple);border:1px solid rgba(155,114,207,.3);">TRAIGA Reportable</span>
+  </div>
+</div>
+
+<!-- TRACE FRAMEWORK -->
+<div class="trace-bar">
+  <div class="trace-cell" style="background:#160B0A;">
+    <div class="trace-letter" style="color:var(--red)">T</div>
+    <div class="trace-word" style="color:var(--red)">TRIGGER</div>
+    <div class="trace-def">Recognize the<br>suspicious signal</div>
+  </div>
+  <div class="trace-cell" style="background:#161106;">
+    <div class="trace-letter" style="color:var(--amber)">R</div>
+    <div class="trace-word" style="color:var(--amber)">REVIEW</div>
+    <div class="trace-def">Analyze content<br>for AI markers</div>
+  </div>
+  <div class="trace-cell" style="background:#071620;">
+    <div class="trace-letter" style="color:var(--teal)">A</div>
+    <div class="trace-word" style="color:var(--teal)">AUTHENTICATE</div>
+    <div class="trace-def">Verify sender<br>out-of-band</div>
+  </div>
+  <div class="trace-cell" style="background:#0A1A0A;">
+    <div class="trace-letter" style="color:var(--green)">C</div>
+    <div class="trace-word" style="color:var(--green)">CHALLENGE</div>
+    <div class="trace-def">Do not comply;<br>escalate chain</div>
+  </div>
+  <div class="trace-cell" style="background:#0D0D2A;">
+    <div class="trace-letter" style="color:var(--purple)">E</div>
+    <div class="trace-word" style="color:var(--purple)">ESCALATE</div>
+    <div class="trace-def">Report to ISO<br>and TxCC</div>
+  </div>
+</div>
+
+<!-- WORKFLOW BAR -->
+<div class="workflow-bar">
+  <div class="wf-step" style="background:#160B0A;" onclick="toggleStep('s1')">
+    <div class="wf-num" style="color:var(--red)">01</div>
+    <div class="wf-label" style="color:var(--red)">DETECT &amp; TRIAGE</div>
+  </div>
+  <div class="wf-step" style="background:#130D1A;" onclick="toggleStep('s2')">
+    <div class="wf-num" style="color:var(--amber)">02</div>
+    <div class="wf-label" style="color:var(--amber)">CONTAIN</div>
+  </div>
+  <div class="wf-step" style="background:#071620;" onclick="toggleStep('s3')">
+    <div class="wf-num" style="color:var(--teal)">03</div>
+    <div class="wf-label" style="color:var(--teal)">INVESTIGATE</div>
+  </div>
+  <div class="wf-step" style="background:#0A1A0A;" onclick="toggleStep('s4')">
+    <div class="wf-num" style="color:var(--green)">04</div>
+    <div class="wf-label" style="color:var(--green)">REMEDIATE</div>
+  </div>
+  <div class="wf-step" style="background:#160A0A;" onclick="toggleStep('s5')">
+    <div class="wf-num" style="color:var(--red)">05</div>
+    <div class="wf-label" style="color:var(--red)">REPORT &amp; LEARN</div>
+  </div>
+  <div class="wf-step" style="background:#0D0D2A;" onclick="toggleStep('s6')">
+    <div class="wf-num" style="color:var(--purple)">06</div>
+    <div class="wf-label" style="color:var(--purple)">IMPROVE</div>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div class="steps-grid">
+
+  <!-- STEP 1 -->
+  <div class="step-card" id="s1" style="border-left:4px solid var(--red);">
+    <div class="step-header" onclick="toggle('s1')">
+      <div class="step-num" style="color:var(--red)">01</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Detect &amp; Triage</div>
+        <div class="step-meta">INITIAL RESPONSE · TARGET: &lt;15 MIN FROM REPORT</div>
+      </div>
+      <span class="step-toggle" id="s1-toggle">▼</span>
+    </div>
+    <div class="step-body open" id="s1-body">
+      <ul class="action-list">
+        <li><span class="action-icon">🚩</span><div><strong>Receive report:</strong> Employee reports suspicious email via helpdesk ticket, security@[agency].texas.gov, or verbal notification to ISO. Log ticket immediately with: reporter name, time received, email subject line, sender address displayed.</div></li>
+        <li><span class="action-icon">🔍</span><div><strong>Apply TRACE — Trigger step:</strong> Review email for AI phishing markers — hyperspecific personalization using public data, perfect grammar with urgent/high-stakes framing, domain not ending in .texas.gov/.state.tx.us, unusual time of receipt (after-hours, holidays), request for credential reset, wire transfer, or sensitive data.</div></li>
+        <li><span class="action-icon">📊</span><div><strong>Risk-score the email:</strong> Use NB1 phishing scoring criteria — burstiness, urgency density, authority density, LLM opener patterns, domain analysis. Assign preliminary risk: LOW / MEDIUM / HIGH.</div></li>
+        <li><span class="action-icon">⚠️</span><div><strong>Check for clicks / credential entry:</strong> Immediately ask reporter: "Did you click any link? Did you enter any credentials?" Record answer verbatim. This determines containment priority.</div></li>
+      </ul>
+      <div class="decision-box">
+        <h4>🔀 Triage Decision Gate</h4>
+        <div class="decision-row"><span class="dec-if">IF</span><span class="dec-then">Credentials were entered on a linked page → <strong style="color:var(--red)">CRITICAL</strong> — skip to Step 2 immediately, initiate emergency credential reset</span></div>
+        <div class="decision-row"><span class="dec-if">IF</span><span class="dec-then">Link was clicked but no credentials entered → <strong style="color:var(--amber)">HIGH</strong> — isolate endpoint, proceed to Step 2</span></div>
+        <div class="decision-row"><span class="dec-if">IF</span><span class="dec-then">Email received and reported, no interaction → <strong style="color:var(--green)">STANDARD</strong> — preserve email, proceed to Step 3</span></div>
+        <div class="decision-row"><span class="dec-if">IF</span><span class="dec-then">Multiple employees received same email → <strong style="color:var(--red)">CAMPAIGN</strong> — escalate to ISO immediately, alert all staff</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-card" id="s2" style="border-left:4px solid var(--amber);">
+    <div class="step-header" onclick="toggle('s2')">
+      <div class="step-num" style="color:var(--amber)">02</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Contain</div>
+        <div class="step-meta">IF CREDENTIALS COMPROMISED OR LINK CLICKED · TARGET: &lt;30 MIN</div>
+      </div>
+      <span class="step-toggle" id="s2-toggle">▼</span>
+    </div>
+    <div class="step-body open" id="s2-body">
+      <div class="sub-grid">
+        <div class="sub-card" style="border-color:var(--red);">
+          <h4 style="color:var(--red);">If Credentials Were Entered</h4>
+          <ul>
+            <li>Immediately force-reset the compromised account password from admin console</li>
+            <li>Revoke all active sessions and OAuth tokens</li>
+            <li>Enable MFA if not active; verify MFA method not also compromised</li>
+            <li>Check account for forwarding rules, delegate access, or sent mail in last 2h</li>
+            <li>If email account: check for exfiltrated attachments in Sent folder</li>
+          </ul>
+        </div>
+        <div class="sub-card" style="border-color:var(--amber);">
+          <h4 style="color:var(--amber);">If Malicious Link Was Clicked</h4>
+          <ul>
+            <li>Isolate the endpoint from network (do not power off — preserve evidence)</li>
+            <li>Check browser history for full URL visited and any downloaded files</li>
+            <li>Run endpoint AV scan immediately</li>
+            <li>Submit URL to URLScan.io for sandbox analysis</li>
+            <li>Check for any auto-downloaded files in Downloads folder</li>
+          </ul>
+        </div>
+        <div class="sub-card" style="border-color:var(--teal);">
+          <h4 style="color:var(--teal);">Email Admin Console Actions</h4>
+          <ul>
+            <li>Block sender domain at email gateway immediately</li>
+            <li>Search tenant for same message (subject, sender, links) — purge from all inboxes</li>
+            <li>Block malicious URLs at web proxy / DNS filtering</li>
+            <li>Preserve raw email headers for forensic analysis (do not delete)</li>
+          </ul>
+        </div>
+        <div class="sub-card" style="border-color:var(--green);">
+          <h4 style="color:var(--green);">Notify Chain of Command</h4>
+          <ul>
+            <li>Notify affected employee's supervisor and CISO/ISO within 30 minutes</li>
+            <li>If senior official credentials compromised: notify agency head</li>
+            <li>Do not communicate via potentially compromised email account</li>
+            <li>Use out-of-band channel (phone, secure messaging) for internal alerts</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-card" id="s3" style="border-left:4px solid var(--teal);">
+    <div class="step-header" onclick="toggle('s3')">
+      <div class="step-num" style="color:var(--teal)">03</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Investigate</div>
+        <div class="step-meta">FORENSIC ANALYSIS · TARGET: COMPLETE WITHIN 4 HOURS</div>
+      </div>
+      <span class="step-toggle" id="s3-toggle">▼</span>
+    </div>
+    <div class="step-body" id="s3-body">
+      <ul class="action-list">
+        <li><span class="action-icon">📧</span><div><strong>Full email header analysis:</strong> Extract and review Return-Path, Received chain, DKIM signature, SPF result, DMARC result. AI phishing campaigns frequently spoof legitimate domains but fail DKIM/SPF. Document all findings.</div></li>
+        <li><span class="action-icon">🤖</span><div><strong>AI content analysis (NB1 methods):</strong> Score the email for burstiness, TTR, urgency density, LLM opener patterns, authority density. If score ≥ 60: classify as AI-generated phishing. Document linguistic markers observed.</div></li>
+        <li><span class="action-icon">🌐</span><div><strong>Domain forensics:</strong> Check all linked domains using score_domain_risk() criteria: Texas official suffix match, lookalike terms, WHOIS age. Domains &lt; 180 days old are high-confidence phishing infrastructure. Submit to URLScan.io.</div></li>
+        <li><span class="action-icon">🔎</span><div><strong>Recon source analysis:</strong> Identify what public data the attacker used — LinkedIn profiles, agency website staff listings, press releases, prior breach data. This reveals the targeting methodology and who else may be at risk.</div></li>
+        <li><span class="action-icon">🗂️</span><div><strong>Campaign scope:</strong> Search email tenant for similar messages from same campaign (similar subject lines, sending domains, linked URLs, attached document names). Determine how many employees received, opened, clicked, or responded.</div></li>
+      </ul>
+      <div class="dtree">
+        <h4>📋 Investigation Checklist</h4>
+        <div class="check-item"><div class="checkbox"></div>Raw email headers preserved and analyzed</div>
+        <div class="check-item"><div class="checkbox"></div>DKIM / SPF / DMARC results documented</div>
+        <div class="check-item"><div class="checkbox"></div>Sending IP address looked up and documented</div>
+        <div class="check-item"><div class="checkbox"></div>All linked URLs extracted and submitted to URLScan.io</div>
+        <div class="check-item"><div class="checkbox"></div>Phishing domain WHOIS age checked</div>
+        <div class="check-item"><div class="checkbox"></div>AI content analysis score documented (NB1)</div>
+        <div class="check-item"><div class="checkbox"></div>Tenant-wide search for campaign scope completed</div>
+        <div class="check-item"><div class="checkbox"></div>All affected accounts identified</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-card" id="s4" style="border-left:4px solid var(--green);">
+    <div class="step-header" onclick="toggle('s4')">
+      <div class="step-num" style="color:var(--green)">04</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Remediate</div>
+        <div class="step-meta">RECOVERY ACTIONS · VERIFY BEFORE RETURNING TO NORMAL OPS</div>
+      </div>
+      <span class="step-toggle" id="s4-toggle">▼</span>
+    </div>
+    <div class="step-body" id="s4-body">
+      <ul class="action-list">
+        <li><span class="action-icon">🔐</span><div><strong>Account recovery:</strong> Confirm all compromised accounts have new passwords, active MFA, no unauthorized forwarding rules, no new delegates or OAuth grants, and no unauthorized admin role assignments.</div></li>
+        <li><span class="action-icon">🖥️</span><div><strong>Endpoint clearance:</strong> Run full malware scan on any endpoints that clicked phishing links. If malware is found, escalate to full incident response. If clean, document and return to service.</div></li>
+        <li><span class="action-icon">📧</span><div><strong>Email hygiene:</strong> Confirm malicious emails purged from all inboxes across tenant. Confirm phishing domains blocked at email gateway and DNS/proxy. Add IOCs to threat intel feed.</div></li>
+        <li><span class="action-icon">📢</span><div><strong>Staff notification:</strong> Send agency-wide advisory (via IT communications, not the potentially affected email channel) warning staff of the campaign. Include specific subject lines and sender patterns to watch for.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-card" id="s5" style="border-left:4px solid var(--red);">
+    <div class="step-header" onclick="toggle('s5')">
+      <div class="step-num" style="color:var(--red)">05</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Report &amp; Learn</div>
+        <div class="step-meta">REQUIRED REPORTING · TRAIGA / SB 1964 OBLIGATIONS</div>
+      </div>
+      <span class="step-toggle" id="s5-toggle">▼</span>
+    </div>
+    <div class="step-body" id="s5-body">
+      <div class="sub-grid">
+        <div class="sub-card" style="border-color:var(--red);">
+          <h4 style="color:var(--red);">TxCC Reporting (Required)</h4>
+          <p>Submit incident report to Texas Cyber Command within 48 hours of confirmed incident.<br><br>
+          Email: <strong>cybersecurity@txcc.texas.gov</strong><br>
+          Portal: DIR Cyber Incident Portal<br><br>
+          Include: Timeline, affected accounts, AI content analysis score, phishing domain IOCs, campaign scope, remediation taken.</p>
+        </div>
+        <div class="sub-card" style="border-color:var(--amber);">
+          <h4 style="color:var(--amber);">CISA Report (If Federal Systems)</h4>
+          <p>If federal grant systems or federal data were potentially exposed, report to CISA.<br><br>
+          CISA: report.cisa.gov<br>
+          24/7 hotline: 1-888-282-0870<br><br>
+          AI-generated phishing targeting government systems is a CISA priority category.</p>
+        </div>
+        <div class="sub-card" style="border-color:var(--teal);">
+          <h4 style="color:var(--teal);">Internal After-Action</h4>
+          <p>Complete within 5 business days:<br><br>
+          • Timeline reconstruction<br>
+          • Root cause: what allowed the message to reach the inbox?<br>
+          • Impact assessment: what data/access was at risk?<br>
+          • Control gaps identified<br>
+          • Lessons learned for training program</p>
+        </div>
+        <div class="sub-card" style="border-color:var(--green);">
+          <h4 style="color:var(--green);">Documentation Package</h4>
+          <p>Preserve for minimum 3 years:<br><br>
+          • Original phishing email (raw .eml format)<br>
+          • Full email headers<br>
+          • NB1 analysis output / AI score<br>
+          • Timeline log with timestamps<br>
+          • All IOCs (domains, IPs, URLs, sender addresses)<br>
+          • Remediation actions and verification</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="step-card" id="s6" style="border-left:4px solid var(--purple);">
+    <div class="step-header" onclick="toggle('s6')">
+      <div class="step-num" style="color:var(--purple)">06</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Improve</div>
+        <div class="step-meta">SYSTEMIC PREVENTION · CLOSE GAPS BEFORE NEXT CAMPAIGN</div>
+      </div>
+      <span class="step-toggle" id="s6-toggle">▼</span>
+    </div>
+    <div class="step-body" id="s6-body">
+      <ul class="action-list">
+        <li><span class="action-icon">🎓</span><div><strong>Targeted training:</strong> Identify employees who clicked links or entered credentials. Assign mandatory AI phishing awareness training within 30 days. Use NB1 examples — show them what the AI markers look like.</div></li>
+        <li><span class="action-icon">🛡️</span><div><strong>Control upgrades:</strong> Review email filtering rules for missed AI phishing indicators. Consider implementing AI-specific detection at email gateway. Review MFA enrollment rates — any account without MFA is a priority target.</div></li>
+        <li><span class="action-icon">🔗</span><div><strong>Reduce public attack surface:</strong> Audit staff directories and org charts on agency website. Limit the public data that enables spear-phishing recon. Consider removing direct email addresses from public pages.</div></li>
+        <li><span class="action-icon">📅</span><div><strong>Tabletop exercise:</strong> Schedule a phishing simulation exercise within 90 days using the patterns from this incident. Measure click rate before vs. after training.</div></li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- CONTACT BLOCK -->
+<div class="contact-block">
+  <h3>🔴 Texas Escalation Contacts</h3>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <h4>Texas Cyber Command (TxCC)</h4>
+      <p>Primary cybersecurity incident reporting for all Texas state and local government.<br><br>
+      <a href="mailto:cybersecurity@txcc.texas.gov">cybersecurity@txcc.texas.gov</a><br>
+      Established by HB 150 (89th Legislature)</p>
+    </div>
+    <div class="contact-card">
+      <h4>DIR Cybersecurity</h4>
+      <p>Texas Department of Information Resources — policy, standards, and incident coordination for state agencies.<br><br>
+      <a href="https://dir.texas.gov/cybersecurity">dir.texas.gov/cybersecurity</a><br>
+      CISO network: dir-ciso@dir.texas.gov</p>
+    </div>
+    <div class="contact-card">
+      <h4>CISA Region 6</h4>
+      <p>Federal support for AI-enabled threats targeting government systems.<br><br>
+      <a href="https://report.cisa.gov">report.cisa.gov</a><br>
+      24/7: 1-888-282-0870<br>
+      Covers: TX, NM, OK, AR, LA</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Texas ISF 2026 · IR Playbook 1 of 3: AI-Generated Phishing Response · Carmen Taglienti, Northeastern University MASI<br>
+  Session: Detecting and Disrupting AI-Enabled Threats: Deepfakes, Phishing, and Emerging Social Engineering Risks<br>
+  Palmer Events Center, Austin TX · May 20–21, 2026 · Classification: For Official Use Only (FOUO)<br>
+  <span class="no-print">→ See also: Playbook 2 (Voice Spoofing) | Playbook 3 (Deepfake / Executive Impersonation)</span>
+</footer>
+
+<script>
+function toggle(id) {
+  const body = document.getElementById(id + '-body');
+  const tog  = document.getElementById(id + '-toggle');
+  if (!body || !tog) return;
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  body.style.display = isOpen ? 'none' : 'block';
+  tog.classList.toggle('open', !isOpen);
+}
+function toggleStep(id) { toggle(id); }
+
+// Init: open first 2 steps by default
+document.querySelectorAll('.step-body').forEach((b, i) => {
+  if (i >= 2) { b.style.display = 'none'; }
+});
+</script>
+</body>
+</html>
